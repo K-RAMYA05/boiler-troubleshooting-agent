@@ -1,0 +1,11 @@
+case_id,unit,prompt_en
+B01,equipment/economizer,"B01: What happened to equipment/economizer, and what is the most likely explanation?"
+B12,equipment/economizer,"B12: What happened to equipment/economizer, and what is the most likely explanation?"
+B15,equipment/steam_outlet,"B15: What happened to equipment/steam_outlet, and what is the most likely explanation?"
+B21,equipment/economizer,"B21: What happened to equipment/economizer, and what is the most likely explanation?"
+B22,equipment/steam_outlet,"B22: What happened to equipment/steam_outlet, and what is the most likely explanation?"
+B23,equipment/induced_draft_fan,"B23: What happened to equipment/induced_draft_fan, and what is the most likely explanation?"
+B24,equipment/induced_draft_fan,"B24: What happened to equipment/induced_draft_fan, and what is the most likely explanation?"
+B25,equipment/induced_draft_fan,"B25: What happened to equipment/induced_draft_fan, and what is the most likely explanation?"
+B26,equipment/cyclone_separator_right,"B26: What happened to equipment/cyclone_separator_right, and what is the most likely explanation?"
+B27,equipment/primary_desuperheater,"B27: What happened to equipment/primary_desuperheater, and what is the most likely explanation?"

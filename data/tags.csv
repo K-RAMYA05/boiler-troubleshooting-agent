@@ -1,0 +1,31 @@
+tag,unit,family,description,units
+AIR_8301A,equipment/economizer,air_gas,Upper economizer inlet flue gas oxygen content (left),%
+AIR_8301B,equipment/economizer,air_gas,Upper economizer inlet flue gas oxygen content (right),%
+FT_8301,equipment/primary_fan,air_gas,Primary fan outlet flow rate,m³/h
+FT_8302,equipment/secondary_fan,air_gas,Secondary fan outlet flow rate,m³/h
+FT_8306A,equipment/return_air_chamber_left,air_gas,Return air chamber air flow (left),m³/h
+FT_8306B,equipment/return_air_chamber_right,air_gas,Return air chamber air flow (right),m³/h
+PTCA_8322A,equipment/steam_drum,water_steam,Pot pressure (left side steam drum pressure),kPa
+PTCA_8324,equipment/steam_outlet,water_steam,Container outlet vapour pressure,kPa
+PT_8313A,equipment/furnace_chamber,air_gas,Upper furnace pressure (point A),kPa
+PT_8313B,equipment/furnace_chamber,air_gas,Upper furnace pressure (point B),kPa
+PT_8313C,equipment/furnace_chamber,air_gas,Upper furnace pressure (point C),kPa
+PT_8313D,equipment/furnace_chamber,air_gas,Upper furnace pressure (point D),kPa
+PT_8313E,equipment/furnace_chamber,air_gas,Upper furnace pressure (point E),kPa
+PT_8313F,equipment/furnace_chamber,air_gas,Upper furnace pressure (point F),kPa
+SXLTCYY,equipment/furnace_lower_hearth,air_gas,Differential pressure between upper and lower hearth (right),Pa
+SXLTCYZ,equipment/furnace_lower_hearth,air_gas,Differential pressure between upper and lower hearth (left),Pa
+TE_8303,equipment/primary_air_preheater,air_gas,Primary air preheater outlet air temperature,°C
+TE_8304,equipment/secondary_air_preheater,air_gas,Secondary air preheater outlet air temperature,°C
+TE_8313B,equipment/furnace_chamber,air_gas,Temperature in upper part of furnace chamber (right side),°C
+TE_8319A,equipment/economizer,air_gas,Flue gas temperature at upper economizer outlet (left),°C
+TE_8319B,equipment/economizer,air_gas,Flue gas temperature at upper economizer outlet (right),°C
+TE_8332A,equipment/steam_outlet,water_steam,Boiler outlet steam temperature (primary KPI — normal 530–545°C),°C
+TV_8329ZC,equipment/primary_desuperheater,water_steam,Primary desuperheater outlet steam temperature regulating valve position,%
+YCLCCY,equipment/cyclone_separator_right,air_gas,Differential pressure in the right layer (cyclone separator),Pa
+YFJ3_AI,equipment/induced_draft_fan,air_gas,Induced draft fan motor current,A
+YFJ3_ZD1,equipment/induced_draft_fan,air_gas,Vibration of induced draft fan bearing shell (point A),mm/s
+YFJ3_ZD2,equipment/induced_draft_fan,air_gas,Vibration of induced draft fan bearing shell (point B),mm/s
+YJJWSLL,equipment/primary_desuperheater,water_steam,Primary desuperheating water flow output,t/h
+ZCLCCY,equipment/cyclone_separator_left,air_gas,Differential pressure in the left layer (cyclone separator),Pa
+ZZQBCHLL,equipment/steam_outlet,water_steam,Main steam flow rate after compensation,t/h

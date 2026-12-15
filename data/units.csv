@@ -1,0 +1,23 @@
+unit,title,families,streams,tags
+boundary/atmosphere,Atmosphere,,,
+boundary/coal_feeder,Coal Feed System,,,
+boundary/cooling_water_supply,Desuperheating Water Supply,,,
+boundary/feedwater_inlet,Feedwater Supply,,,
+equipment/chimney,Stack / Chimney,air_gas,FlueGas,
+equipment/cyclone_separator_left,Cyclone Separator (Left),"air_gas,solids","FlueGas,Solids",ZCLCCY
+equipment/cyclone_separator_right,Cyclone Separator (Right),"air_gas,solids","FlueGas,Solids",YCLCCY
+equipment/economizer,Upper Economizer,"air_gas,water_steam","FlueGas,FeedWater","AIR_8301A,AIR_8301B,TE_8319A,TE_8319B"
+equipment/furnace_chamber,Furnace Chamber (Upper),air_gas,"SecondaryAir,FlueGas","PT_8313A,PT_8313B,PT_8313C,PT_8313D,PT_8313E,PT_8313F,TE_8313B"
+equipment/furnace_lower_hearth,Furnace Lower Hearth / Bed Zone,"air_gas,solids","PrimaryAir,ReturnAir,Coal,Solids","SXLTCYY,SXLTCYZ"
+equipment/high_temp_superheater,High Temperature Superheater,water_steam,Steam,
+equipment/induced_draft_fan,Induced Draft Fan,air_gas,FlueGas,"YFJ3_AI,YFJ3_ZD1,YFJ3_ZD2"
+equipment/low_temp_superheater,Low Temperature Superheater,water_steam,Steam,
+equipment/primary_air_preheater,Primary Air Preheater,air_gas,"PrimaryAir,FlueGas",TE_8303
+equipment/primary_desuperheater,Primary Desuperheater,water_steam,"Steam,DesuperheatingWater","TV_8329ZC,YJJWSLL"
+equipment/primary_fan,Primary Fan,air_gas,PrimaryAir,FT_8301
+equipment/return_air_chamber_left,Return Air Chamber (Left),air_gas,ReturnAir,FT_8306A
+equipment/return_air_chamber_right,Return Air Chamber (Right),air_gas,ReturnAir,FT_8306B
+equipment/secondary_air_preheater,Secondary Air Preheater,air_gas,"SecondaryAir,FlueGas",TE_8304
+equipment/secondary_fan,Secondary Fan,air_gas,SecondaryAir,FT_8302
+equipment/steam_drum,Steam Drum,water_steam,"Steam,FeedWater",PTCA_8322A
+equipment/steam_outlet,Steam Outlet,water_steam,Steam,"PTCA_8324,TE_8332A,ZZQBCHLL"
