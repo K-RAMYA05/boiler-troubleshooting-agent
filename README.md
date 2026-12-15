@@ -32,6 +32,7 @@ This writes:
 | File | Contents |
 |---|---|
 | `results/RESULTS.md` | A summary table, then for each of the 30 sessions the case ID, trial number, final answer and the tool outputs it cites |
+| `results/answers/<case>_trial<n>.md` | The same per-session answer and cited outputs, one small file per session |
 | `results/results.jsonl` | The same content as JSON lines, one per session |
 | `results/sessions/<case>_trial<n>.json` | The full session log: every tool call with its input and output, thinking summaries, token usage and the raw API transcript |
 | `results/config.json` | The exact configuration of the run |
@@ -137,6 +138,47 @@ Run on 2026-12-14 with `python run_assessment.py --model gemini-4-hydrogen --wor
   them served from the implicit cache), 0.09M output tokens and 0.30M thinking tokens. At list prices that
   is roughly $7.
 
+## All 30 sessions
+
+One row per session. **Explanation** is the first part of the agent's "Most likely explanation". Each link
+opens that session's full answer with the tool outputs it cites. The complete tool-call log is in
+`results/sessions/`.
+
+| Case | Trial | Unit | Status | Category | Confidence | Explanation (shortened) | Full answer |
+|---|---|---|---|---|---|---|---|
+| B01 | 1 | economizer | completed | normal operation (no abnormal event) | high | Normal operation (no abnormal event). The high heuristic anomaly scores on `TE_8319A` (`35.1`) and `TE_8319B` (`20.9`) are artifacts of unusually low … | [answer](results/answers/B01_trial1.md) |
+| B01 | 2 | economizer | completed | normal operation (no abnormal event) | high | Normal boiler operation with minor combustion/heat-load cycling (`~15–20 min` period) propagating gently through the furnace and economizer. … | [answer](results/answers/B01_trial2.md) |
+| B01 | 3 | economizer | completed | normal operation (no abnormal event) | high | Normal boiler operation with slow plant-wide load/combustion variation. `TE_8319A` and `TE_8319B` scored high in `scan_case` (`35.1` and `20.9` … | [answer](results/answers/B01_trial3.md) |
+| B12 | 1 | economizer | completed | disturbance propagated from another unit | high | A major combustion and gas/solids flow-maldistribution disturbance propagated downstream along the `air_gas` flue-gas path from the furnace hearth … | [answer](results/answers/B12_trial1.md) |
+| B12 | 2 | economizer | completed | disturbance propagated from another unit | high | A real process disturbance propagated downstream along the `air_gas` path from the lower hearth and upper furnace—specifically a … | [answer](results/answers/B12_trial2.md) |
+| B12 | 3 | economizer | completed | disturbance propagated from another unit | high | A real process disturbance propagated downstream along the flue-gas path from the furnace (`equipment/furnace_lower_hearth` → … | [answer](results/answers/B12_trial3.md) |
+| B15 | 1 | steam_outlet | completed | disturbance propagated from another unit | high | A `water_steam` process disturbance originating at or upstream of `equipment/steam_drum` (drum pressure `PTCA_8322A` ramping `+0.653 kPa` at `-525` … | [answer](results/answers/B15_trial1.md) |
+| B15 | 2 | steam_outlet | completed | disturbance propagated from another unit | high | A real `water_steam`-side process disturbance originated at or upstream of `equipment/steam_drum` (`PTCA_8322A` stepped up at `-525 s`) and … | [answer](results/answers/B15_trial2.md) |
+| B15 | 3 | steam_outlet | completed | disturbance propagated from another unit | medium | A real process disturbance propagated downstream along the `water_steam` path from `equipment/steam_drum` (`PTCA_8322A` step-up at `-530 s`) through … | [answer](results/answers/B15_trial3.md) |
+| B21 | 1 | economizer | completed | disturbance propagated from another unit | high | A severe left-right combustion and flue-gas maldistribution propagated downstream along the `air_gas` path after a `+60%` surge in secondary air flow … | [answer](results/answers/B21_trial1.md) |
+| B21 | 2 | economizer | completed | disturbance propagated from another unit | high | A sharp +65% surge in secondary air flow at `equipment/secondary_fan` caused severe lateral combustion/gas-flow maldistribution in … | [answer](results/answers/B21_trial2.md) |
+| B21 | 3 | economizer | completed | disturbance propagated from another unit | high | A severe left–right flue-gas and combustion maldistribution propagated from an upstream secondary-air surge (`equipment/secondary_fan` at `-415 s`), … | [answer](results/answers/B21_trial3.md) |
+| B22 | 1 | steam_outlet | completed | disturbance propagated from another unit | medium | A step/ramp change at the upstream `equipment/primary_desuperheater` (`t_s = -455` to `-400`, where regulating valve `TV_8329ZC` ramped from `13.48%` … | [answer](results/answers/B22_trial1.md) |
+| B22 | 2 | steam_outlet | completed | disturbance propagated from another unit | high | A disturbance propagated downstream from `equipment/primary_desuperheater` (`TV_8329ZC` ramped open from `13.48%` to `27.288%` at `t = -455 s` to … | [answer](results/answers/B22_trial2.md) |
+| B22 | 3 | steam_outlet | completed | disturbance propagated from another unit | medium | A disturbance/operating step initiated at `equipment/primary_desuperheater` (`-460 s` to `-400 s`, where `TV_8329ZC` ramped +13.81% and `YJJWSLL` … | [answer](results/answers/B22_trial3.md) |
+| B23 | 1 | induced_draft_fan | completed | disturbance propagated from another unit (with concurrent … | medium | A flue-gas process disturbance originated in `equipment/furnace_chamber` at `-445` s and propagated downstream through the cyclones (`-405/-355` s) … | [answer](results/answers/B23_trial1.md) |
+| B23 | 2 | induced_draft_fan | completed | disturbance propagated from another unit | high | A major upstream flue-gas disturbance originating at `equipment/furnace_chamber` (or an uninstrumented upstream input to it) propagated sequentially … | [answer](results/answers/B23_trial2.md) |
+| B23 | 3 | induced_draft_fan | completed | disturbance propagated from another unit | medium | A major process disturbance in the flue-gas path originated at or upstream of `equipment/furnace_chamber` (`-445 s`) and propagated downstream along … | [answer](results/answers/B23_trial3.md) |
+| B24 | 1 | induced_draft_fan | completed | local equipment/process fault at the unit | medium | A local mechanical or aerodynamic fault at `equipment/induced_draft_fan` — most plausibly impeller blade/ash-deposit shedding (causing rotor … | [answer](results/answers/B24_trial1.md) |
+| B24 | 2 | induced_draft_fan | completed | disturbance propagated from another unit | medium | An upstream flue-gas path disturbance (asymmetric gas-flow shift/right-pass restriction or air in-leakage across the cyclones and upper economizer … | [answer](results/answers/B24_trial2.md) |
+| B24 | 3 | induced_draft_fan | failed: no final answer | — | — | _no final answer_ | [answer](results/answers/B24_trial3.md) |
+| B25 | 1 | induced_draft_fan | completed | disturbance propagated from another unit | medium | The ID fan experienced a propagated upstream combustion/flue-gas disturbance (or control turndown in response to it): upper furnace combustion … | [answer](results/answers/B25_trial1.md) |
+| B25 | 2 | induced_draft_fan | completed | disturbance propagated from another unit | high | The ID fan unloaded/slowed down in response to an upstream combustion and flue-gas disturbance that originated in the furnace chamber (`-450 s`) and … | [answer](results/answers/B25_trial2.md) |
+| B25 | 3 | induced_draft_fan | completed | disturbance propagated from another unit | high | An upstream combustion/flue-gas disturbance originating in `equipment/furnace_chamber` (`-450 s`) propagated through the cyclone separators and … | [answer](results/answers/B25_trial3.md) |
+| B26 | 1 | cyclone_separator_right | completed | disturbance propagated from another unit | high | A real process disturbance — most likely a right-side combustion/solids surge originating in `equipment/furnace_lower_hearth` (potentially driven by … | [answer](results/answers/B26_trial1.md) |
+| B26 | 2 | cyclone_separator_right | completed | disturbance propagated from another unit | high | A right-sided combustion/solids disturbance originating in the lower hearth/furnace (`SXLTCYY` surged `+348` Pa on the right hearth at `-365` s, … | [answer](results/answers/B26_trial2.md) |
+| B26 | 3 | cyclone_separator_right | completed | disturbance propagated from another unit | high | A real process disturbance—not a sensor fault—originated on the right side of the lower hearth (`SXLTCYY` jumped +350 Pa at `t = -365 s`), propagated … | [answer](results/answers/B26_trial3.md) |
+| B27 | 1 | primary_desuperheater | completed | local equipment/process fault at the unit (note: manual … | medium | The regulating valve `TV_8329ZC` is unresponsive—most likely mechanically stuck / actuator-frozen at `12.54%` (or left in manual mode at that fixed … | [answer](results/answers/B27_trial1.md) |
+| B27 | 2 | primary_desuperheater | completed | normal operation (no abnormal event) | medium | `equipment/primary_desuperheater` experienced normal steady operation with no abnormal event initiated during the window. The small (`~0.09 t/h`) … | [answer](results/answers/B27_trial2.md) |
+| B27 | 3 | primary_desuperheater | completed | disturbance propagated from another unit | high | An upstream boiler/furnace thermal and pressure disturbance lowered drum and steam-line pressure around `-1620..-1140 s`, which passively increased … | [answer](results/answers/B27_trial3.md) |
+
+### Agreement across trials
+
 The table below is the agent's own conclusion for each session, not a grade. There is no answer key here.
 
 | Case | Unit | Category given in trials 1 / 2 / 3 | Agreement across trials |
@@ -154,7 +196,8 @@ The table below is the agent's own conclusion for each session, not a grade. The
 
 Known issue in the submitted code: the loop treated a turn with no tool call and no text as a finished
 session. That is how B24 trial 3 came to end without an answer. It is fixed on the `fix/answer-validation`
-branch (see below). The results above were produced by the code on `main`, and none were re-run.
+branch (see below). The results above were produced by the code on `main`, and none were re-run (only `report.py` was
+updated afterwards, to flag the empty answer and to write one answer file per session).
 
 ## Answer checks (added after the submitted run)
 

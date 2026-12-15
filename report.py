@@ -62,18 +62,25 @@ def build_report(out_dir: str = "results") -> None:
         md.append(f"| {r['case_id']} | {r['trial']} | {r['status']} | {cat.group(1).strip() if cat else '—'} "
                   f"| {r['tool_calls_total']} | {r['duration_s']} |")
     md.append("")
+    ans_dir = os.path.join(out_dir, "answers")
+    os.makedirs(ans_dir, exist_ok=True)
     for r in rows:
-        md.append(f"\n---\n\n# {r['case_id']} — trial {r['trial']} ({r['unit']})\n")
-        md.append(f"Status: `{r['status']}` · tool calls: {r['tool_calls_total']} · log: `{r['session_log']}`\n")
-        md.append(r["final_answer"] or "_No final answer produced (see session log)._")
+        sec = [f"# {r['case_id']} — trial {r['trial']} ({r['unit']})\n",
+               f"Status: `{r['status']}` · tool calls: {r['tool_calls_total']} · log: `{r['session_log']}`\n",
+               r["final_answer"] or "_No final answer produced (see session log)._"]
         if r["cited_evidence"]:
-            md.append("\n<details><summary>Cited tool outputs</summary>\n")
+            sec.append("\n<details><summary>Cited tool outputs</summary>\n")
             for e in r["cited_evidence"]:
                 out = e["output"]
                 if len(out) > MAX_EVIDENCE_CHARS:
                     out = out[:MAX_EVIDENCE_CHARS] + " …(truncated; full output in session log)"
-                md.append(f"**{e['ref']}** `{e['tool']}({json.dumps(e['input'])})`\n\n```json\n{out}\n```\n")
-            md.append("</details>\n")
+                sec.append(f"**{e['ref']}** `{e['tool']}({json.dumps(e['input'])})`\n\n```json\n{out}\n```\n")
+            sec.append("</details>\n")
+        md.append("\n---\n")
+        md.extend(sec)
+        # one small file per session, so each answer renders on its own (RESULTS.md is large)
+        with open(os.path.join(ans_dir, f"{r['case_id']}_trial{r['trial']}.md"), "w") as f:
+            f.write("\n".join(sec))
     with open(os.path.join(out_dir, "RESULTS.md"), "w") as f:
         f.write("\n".join(md))
 
