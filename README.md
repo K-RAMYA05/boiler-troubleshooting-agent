@@ -82,6 +82,8 @@ boiler_agent/
   tools.py      six tools, bound to one case per session
   prompts.py    system prompt: CFB process knowledge, troubleshooting method, answer format
   agent.py      the tool loop and session logging
+  checks.py     answer checks run before a final answer is accepted
+tests/          unit tests (no network)
 run_assessment.py, run_case.py, report.py
 ```
 
@@ -150,7 +152,19 @@ The table below is the agent's own conclusion for each session, not a grade. The
 | B26 | cyclone_separator_right | propagated disturbance from the right side of the lower hearth (all three) | consistent |
 | B27 | primary_desuperheater | stuck valve / normal operation / propagated disturbance | inconsistent |
 
-Known issue: the loop treats a turn with no tool call and no text as a finished session. That is how
-B24 trial 3 came to end without an answer. The fix would be to re-prompt once for the final answer. It was
-not applied, so that the agent code in this repository is exactly the code that produced these results
-(only the report labelling in `report.py` was updated afterwards to flag the empty answer).
+Known issue in the submitted code: the loop treated a turn with no tool call and no text as a finished
+session. That is how B24 trial 3 came to end without an answer. It is fixed on the `fix/answer-validation`
+branch (see below). The results above were produced by the code on `main`, and none were re-run.
+
+## Answer checks (added after the submitted run)
+
+Before a session accepts a final answer, two deterministic checks now run. Each one re-prompts the model
+at most once:
+
+| Check | What happens |
+|---|---|
+| No answer text, as in B24 trial 3 | The agent is asked once for its final answer. If the reply is still empty, the session fails with `failed: no final answer`. |
+| Source chain leaves the process graph, as in B24 and B27 | `boiler_agent/checks.py` parses the chain. Each link must follow a directed edge in `process_edges.csv` (back edges count, and parallel units may be written as `A & B`). Any broken links are sent back to the agent with a request to revise. A chain that is still invalid after one retry is accepted, and its `chain_violations` are recorded in the result. |
+
+Run the tests with `python -m unittest discover -s tests -t .`. They need no network and no credentials:
+the checker runs on the real plant edges, and both agent loops run against fake API clients.
