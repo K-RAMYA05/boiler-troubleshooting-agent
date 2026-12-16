@@ -10,8 +10,15 @@ import anthropic
 
 from .data import DataPack
 from .prompts import SYSTEM_PROMPT, user_prompt
+from .checks import chain_violations
 from .tools import TOOL_SPECS, CaseTools, validate
 
+EMPTY_ANSWER_TEXT = ("Your last turn contained no answer text. Give your final answer now in the required "
+                     "format, based on the evidence you have gathered.")
+CHAIN_FIX_TEXT = ("Your source chain has links that are not edges in the plant model: {links}. Revise your "
+                  "final answer so every link follows a process edge in the direction of flow (use "
+                  "get_unit_context if needed), mark unobserved units explicitly, or state that the source is "
+                  "undetermined. Give the complete revised answer in the required format.")
 FORCE_FINAL_TEXT = ("Tool budget exhausted. Give your final answer now in the required format, based only "
                     "on the evidence gathered; say what remains uncertain.")
 
@@ -73,6 +80,8 @@ class Session:
     tool_calls: int = 0
     usage: dict = field(default_factory=dict)
     fallback_used: bool = False
+    empty_retries: int = 0   # re-prompts after a turn that ended with no answer text (max 1)
+    chain_retries: int = 0   # re-prompts after a source chain that breaks the process graph (max 1)
 
     def __post_init__(self):
         self.tools = CaseTools(self.pack, self.case_id)
@@ -80,6 +89,25 @@ class Session:
         self.tool_defs[-1] = {**self.tool_defs[-1], "cache_control": {"type": "ephemeral"}}
 
     # ------------------------------------------------------------------- helpers
+    def _review_final(self, answer: str) -> tuple[str | None, dict | None]:
+        """Decide whether to accept a final answer. Returns (follow-up prompt, None) to ask the model again,
+        or (None, result) to finish the session. Each check re-prompts at most once."""
+        if not answer.strip():
+            if self.empty_retries < 1:
+                self.empty_retries += 1
+                self.events.append({"type": "check", "text": "no answer text; re-prompting once"})
+                return EMPTY_ANSWER_TEXT, None
+            return None, {"status": "failed: no final answer", "final_answer": None}
+        bad = chain_violations(answer, self.pack.edges)
+        if bad and self.chain_retries < 1:
+            self.chain_retries += 1
+            self.events.append({"type": "check", "text": f"source chain off the process graph: {bad}; re-prompting once"})
+            return CHAIN_FIX_TEXT.format(links="; ".join(bad)), None
+        if bad:
+            self.events.append({"type": "check", "text": f"source chain still off the process graph: {bad}"})
+        return None, {"status": "completed", "final_answer": answer.strip(),
+                      "chain_violations": bad}
+
     @staticmethod
     def _dump(block) -> dict:
         return block if isinstance(block, dict) else block.model_dump(mode="json", by_alias=True, exclude_none=True)
@@ -158,8 +186,12 @@ class Session:
                 continue
             tool_uses = [b for b in msg.content if b.type == "tool_use"]
             if msg.stop_reason != "tool_use" or not tool_uses:
-                return {"status": "completed",
-                        "final_answer": "\n".join(b.text for b in msg.content if b.type == "text").strip()}
+                follow_up, result = self._review_final("\n".join(b.text for b in msg.content if b.type == "text"))
+                if result:
+                    return result
+                self.messages.append({"role": "user", "content": follow_up})
+                self.events.append({"type": "user", "text": follow_up})
+                continue
             rounds += 1
             results = []
             for tu in tool_uses:  # all results go back in ONE user message
@@ -262,7 +294,12 @@ class GeminiSession(Session):
             # keep the model turn verbatim: thought signatures must be sent back unchanged
             self.messages.append(content.model_dump(mode="json", exclude_none=True))
             if not calls:
-                return {"status": "completed", "final_answer": "".join(texts).strip()}
+                follow_up, result = self._review_final("".join(texts))
+                if result:
+                    return result
+                self.messages.append({"role": "user", "parts": [{"text": follow_up}]})
+                self.events.append({"type": "user", "text": follow_up})
+                continue
             rounds += 1
             parts = []
             for fc in calls:  # all results go back in ONE user turn
